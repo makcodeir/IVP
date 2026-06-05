@@ -6,9 +6,29 @@
     <title>ارائه شیک مبانی محاسبات علمی</title>
     <link rel="stylesheet" href="./tailwind.css">
     <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-    <script src="./vendor/katex/katex.min.js"></script>
-    <script src="./vendor/katex/contrib/auto-render.min.js" onload="renderMath()"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']],
+                processEscapes: true,
+                packages: { '[+]': ['noerrors'] }
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                    window.__mathJaxReady = true;
+                    if (typeof window.typesetMath === 'function') {
+                        window.typesetMath();
+                    }
+                }
+            }
+        };
+    </script>
+    <script defer src="./vendor/mathjax/es5/tex-chtml.js"></script>
     <script src="./vendor/chart.js/chart.umd.min.js"></script>
     <style>
         body {
@@ -17,23 +37,17 @@
             overflow-x: hidden;
         }
         
-        /* Fix KaTeX rendering in RTL context */
-        .katex,
-        .katex-display,
-        .katex-html {
+        /* Fix MathJax rendering in RTL context */
+        mjx-container,
+        mjx-container[display="true"] {
             direction: ltr !important;
             text-align: center !important;
         }
         
         /* Ensure math containers maintain LTR for proper bracket rendering */
-        [class*="font-mono"] .katex,
-        div[class*="bg-slate-"] .katex,
-        div[class*="bg-navy-"] .katex {
-            direction: ltr !important;
-        }
-        
-        /* Fix matrix and bracket alignment */
-        .katex .mopen, .katex .mclose {
+        [class*="font-mono"] mjx-container,
+        div[class*="bg-slate-"] mjx-container,
+        div[class*="bg-navy-"] mjx-container {
             direction: ltr !important;
         }
         
@@ -133,10 +147,10 @@
                         <h2 class="text-4xl font-extrabold text-white leading-tight">مسئله مقدار اولیه (IVP)</h2>
                         <h3 class="text-xl text-slate-300 font-medium">هدف مسئله مقدار اولیه چیست؟</h3>
                         <p class="text-slate-400 text-sm max-w-2xl leading-relaxed">
-                            هدف در مسئله مقدار اولیه (IVP) پیدا کردن یک تابع $y(t)$ است که مقدار آن در یک نقطه مانند $t_{0}$ مفروض باشد و یک تابع $f(t,y)$ برای شیب آن ارائه شود:
+                            هدف در مسئله مقدار اولیه (IVP) پیدا کردن یک تابع \(y(t)\) است که مقدار آن در یک نقطه مانند \(t_{0}\) مفروض باشد و یک تابع \(f(t,y)\) برای شیب آن ارائه شود:
                         </p>
                         <div class="bg-navy-900/60 border border-navy-800 p-4 rounded-2xl w-full max-w-md font-mono text-lg text-accent-gold shadow-lg">
-                            $$y^{\prime}(t)=f(t,y(t)), \quad y(t_{0})=y_{0}$$
+                            \[y^{\prime}(t)=f(t,y(t)), \quad y(t_{0})=y_{0}\]
                         </div>
                     </div>
 
@@ -144,7 +158,7 @@
                     <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۲: تقریب و خواص کیفی جواب">
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">تقریب و خواص کیفی جواب</h3>
                         <p class="text-sm text-slate-300 leading-relaxed">
-                            برای روشن ساختن خواص کیفی جواب، ممکن است مایل باشیم یک تقریب از $y(t)$ را بر روی یک بازه معین مثل $[t_{0},t_{max}]$ رسم کنیم تا به دست آوردن رفتار کلی جواب مشخص شود (مثلاً صعودی یا نزولی بودن، سرعت رشد، نزدیک شدن به مقداری ثابت). در این حالت نیاز نیست که دقیقاً جواب را به دست آوریم و یک بازه کفایت می‌کند.
+                            برای روشن ساختن خواص کیفی جواب، ممکن است مایل باشیم یک تقریب از \(y(t)\) را بر روی یک بازه معین مثل \([t_{0},t_{max}]\) رسم کنیم تا به دست آوردن رفتار کلی جواب مشخص شود (مثلاً صعودی یا نزولی بودن، سرعت رشد، نزدیک شدن به مقداری ثابت). در این حالت نیاز نیست که دقیقاً جواب را به دست آوریم و یک بازه کفایت می‌کند.
                         </p>
                         <div class="bg-navy-900/40 border border-navy-800/80 p-4 rounded-xl space-y-2 mt-2">
                             <h4 class="font-bold text-sm text-white flex items-center gap-2">
@@ -152,7 +166,7 @@
                                 تخمین با دقت بالا در یک نقطه معین:
                             </h4>
                             <p class="text-xs text-slate-400 leading-relaxed">
-                                یا ممکن است به یک تخمین با دقت بالا از $y(t)$ در یک نقطه از قبل تعیین شده نیاز داشته باشیم؛ مثلاً در یک فرآیند فیزیکی خیلی مهم است که مقدار جواب را در یک نقطه معین (مثلاً دمای ۳۰ درجه) با دقت زیاد داشته باشیم و نیاز به محاسبه کل بازه نیست.
+                                یا ممکن است به یک تخمین با دقت بالا از \(y(t)\) در یک نقطه از قبل تعیین شده نیاز داشته باشیم؛ مثلاً در یک فرآیند فیزیکی خیلی مهم است که مقدار جواب را در یک نقطه معین (مثلاً دمای ۳۰ درجه) با دقت زیاد داشته باشیم و نیاز به محاسبه کل بازه نیست.
                             </p>
                         </div>
                     </div>
@@ -191,13 +205,13 @@
                             روش اویلر ساده‌ترین روش عددی برای حل مسئله مقدار اولیه است.
                         </p>
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-center font-mono text-xs text-accent-blue">
-                            $$y^{\prime}(t)=f(t,y(t)), \quad y(t_{0})=y_{0}$$
+                            \[y^{\prime}(t)=f(t,y(t)), \quad y(t_{0})=y_{0}\]
                         </div>
                         <p class="text-xs text-slate-400 leading-relaxed">
-                            در این روش اگر در نقطه $t_n$ مقدار تقریبی جواب را داشته باشیم، از مشتق کمک می‌گیریم تا جواب تابع را کمی جلوتر حدس بزنیم. چون طبق معادله دیفرانسیل شیب در نقطه $(t_n, y_n)$ تقریباً برابر است با:
+                            در این روش اگر در نقطه \(t_n\) مقدار تقریبی جواب را داشته باشیم، از مشتق کمک می‌گیریم تا جواب تابع را کمی جلوتر حدس بزنیم. چون طبق معادله دیفرانسیل شیب در نقطه \((t_n, y_n)\) تقریباً برابر است با:
                         </p>
                         <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800 text-center text-sm font-mono text-accent-mint">
-                            $$y^{\prime}(t_{n})\approx f(t_{n},y_{n})$$
+                            \[y^{\prime}(t_{n})\approx f(t_{n},y_{n})\]
                         </div>
                     </div>
 
@@ -205,20 +219,20 @@
                     <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۵: معادلات و تقریب خطی روش اویلر">
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">معادلات و تقریب خطی روش اویلر</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            حال اگر فاصله بین دو نقطه را گام زمانی ($h$) در نظر بگیریم داریم:
+                            حال اگر فاصله بین دو نقطه را گام زمانی (\(h\)) در نظر بگیریم داریم:
                         </p>
                         <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800 text-center font-mono text-xs text-accent-blue">
-                            $$t_{n+1}=t_{n}+h$$
+                            \[t_{n+1}=t_{n}+h\]
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            همچنین با تقریب خطی حرکت روی خط مماس در نقطه $(t_{n},y_{n})$ داریم:
+                            همچنین با تقریب خطی حرکت روی خط مماس در نقطه \((t_{n},y_{n})\) داریم:
                         </p>
                         <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800 text-center font-mono text-xs text-accent-blue">
-                            $$y(t_{n+1})\approx y(t_{n})+h~y^{\prime}(t_{n})$$
+                            \[y(t_{n+1})\approx y(t_{n})+h~y^{\prime}(t_{n})\]
                         </div>
                         <p class="text-xs text-slate-400 leading-relaxed">
                             و با استفاده از جایگذاری و تقریب‌های زیر شیب نهایی مشخص می‌شود:
-                            $$y^{\prime}(t_{n})=f(t_{n},y(t_{n})) \quad , \quad y_{n}\approx y(t_{n})$$
+                            \[y^{\prime}(t_{n})=f(t_{n},y(t_{n})) \quad , \quad y_{n}\approx y(t_{n})\]
                         </p>
                     </div>
 
@@ -227,13 +241,13 @@
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">فرمول اصلی روش اویلر صریح</h3>
                         <div class="bg-gradient-to-l from-navy-900 to-slate-900 border border-accent-gold/40 p-4 rounded-xl text-center shadow-lg">
                             <span class="text-xs text-slate-400 block mb-2">فرمول اصلی روش اویلر صریح:</span>
-                            <p class="text-2xl font-bold text-accent-gold font-mono">$$y_{n+1} = y_n + h f(t_n, y_n)$$</p>
+                            <p class="text-2xl font-bold text-accent-gold font-mono">\[y_{n+1} = y_n + h f(t_n, y_n)\]</p>
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            با انتخاب مناسب $h$ می‌توان خطا را مدیریت کرد. با کوچک‌تر کردن گام‌ها، دقت بیشتر می‌شود ولی باید $f$ را در نقاط بیشتری محاسبه کنیم!
+                            با انتخاب مناسب \(h\) می‌توان خطا را مدیریت کرد. با کوچک‌تر کردن گام‌ها، دقت بیشتر می‌شود ولی باید \(f\) را در نقاط بیشتری محاسبه کنیم!
                         </p>
                         <div class="bg-navy-950 p-3 rounded-lg border border-navy-800 text-[11px] text-slate-400 leading-relaxed">
-                            * نکته کتاب مرجع: در کتاب مرجع از $h_{n}$ استفاده شده چون اندازه هر گام می‌تواند متفاوت باشد، ولی اگر همه گام‌ها با هم برابر باشند $h$ در نظر گرفته می‌شود.
+                            * نکته کتاب مرجع: در کتاب مرجع از \(h_{n}\) استفاده شده چون اندازه هر گام می‌تواند متفاوت باشد، ولی اگر همه گام‌ها با هم برابر باشند \(h\) در نظر گرفته می‌شود.
                         </div>
                     </div>
 
@@ -244,10 +258,10 @@
                             خطای موضعی، خطایی است که در یک گام تولید می‌شود بر فرض اینکه گام‌های قبلی دقیق هستند. برای به دست آوردن مقدار این خطا از بسط تیلور به صورت زیر استفاده می‌کنیم:
                         </p>
                         <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800 font-mono text-xs text-center text-accent-blue">
-                            $$y(t_{n+1})=y(t_{n})+hy^{\prime}(t_{n})+\frac{h^{2}}{2}y^{\prime\prime}(\xi)$$
+                            \[y(t_{n+1})=y(t_{n})+hy^{\prime}(t_{n})+\frac{h^{2}}{2}y^{\prime\prime}(\xi)\]
                         </div>
                         <p class="text-xs text-slate-400">
-                            که در آن $\xi\in(t_{n},t_{n+1})$ است. با توجه به اینکه $y^{\prime}(t_{n})=f(t_{n},y(t_{n}))$ بسط اصلاح می‌شود.
+                            که در آن \(\xi\in(t_{n},t_{n+1})\) است. با توجه به اینکه \(y^{\prime}(t_{n})=f(t_{n},y(t_{n}))\) بسط اصلاح می‌شود.
                         </p>
                     </div>
 
@@ -258,16 +272,16 @@
                             با جایگذاری، بسط تیلور به شکل زیر در می‌آید:
                         </p>
                         <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 font-mono text-xs text-center">
-                            $$y(t_{n+1})=y(t_{n})+hf(t_{n},y(t_{n}))+\frac{h^{2}}{2}y^{\prime\prime}(\xi)$$
+                            \[y(t_{n+1})=y(t_{n})+hf(t_{n},y(t_{n}))+\frac{h^{2}}{2}y^{\prime\prime}(\xi)\]
                         </div>
                         <p class="text-xs text-slate-400">
                             عبارت اول و دوم سمت راست همان فرمول روش اویلر است. بنابراین خطای موضعی برابر است با:
                         </p>
                         <div class="bg-red-950/20 border border-red-900/50 p-3 rounded-xl font-mono text-sm text-center text-red-400">
-                            $$LTE=\frac{h^{2}}{2}y^{\prime\prime}(\xi)=\mathcal{O}(h^{2})$$
+                            \[LTE=\frac{h^{2}}{2}y^{\prime\prime}(\xi)=\mathcal{O}(h^{2})\]
                         </div>
                         <p class="text-[11px] text-slate-400 text-center font-bold">
-                            نتیجه: خطای موضعی متناسب با مربع گام یعنی $h^2$ است.
+                            نتیجه: خطای موضعی متناسب با مربع گام یعنی \(h^2\) است.
                         </p>
                     </div>
 
@@ -279,9 +293,9 @@
                         </p>
                         
                         <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-800 text-center">
-                            <div class="font-mono text-sm text-accent-blue">$$y'=-y$$</div>
+                            <div class="font-mono text-sm text-accent-blue">\[y'=-y\]</div>
                             <div class="text-[10px] text-slate-400 mt-1">با شرط اولیه:</div>
-                            <div class="font-mono text-sm text-accent-mint">$$y(0)=1$$</div>
+                            <div class="font-mono text-sm text-accent-mint">\[y(0)=1\]</div>
                         </div>
                         
                         <!-- Interactive Chart Container -->
@@ -310,7 +324,7 @@
                             </p>
                             <div class="text-center text-xs text-slate-400">
                                 جواب تحلیلی:
-                                <span class="font-mono text-accent-mint mx-1">$$y=e^{-t}$$</span>
+                                <span class="font-mono text-accent-mint mx-1">\[y=e^{-t}\]</span>
                             </div>
                         </div>
                     </div>
@@ -319,13 +333,13 @@
                     <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۱۰: خطای سراسری">
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">خطای سراسری (Global Error)</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            خطای سراسری، خطای انباشته شده پس از گذشت چندین گام است. در هر گام ما خطایی از مرتبه $\mathcal{O}(h^{2})$ وارد سیستم می‌کنیم:
+                            خطای سراسری، خطای انباشته شده پس از گذشت چندین گام است. در هر گام ما خطایی از مرتبه \(\mathcal{O}(h^{2})\) وارد سیستم می‌کنیم:
                         </p>
                         <div class="bg-navy-900/60 p-4 rounded-xl border border-navy-800 font-mono text-sm text-center text-accent-mint">
-                            $$Global~Error\approx N\times\mathcal{O}(h^{2})=(\frac{T-t_{0}}{h})\times\mathcal{O}(h^{2})=\mathcal{O}(h)$$
+                            \[Global~Error\approx N\times\mathcal{O}(h^{2})=(\frac{T-t_{0}}{h})\times\mathcal{O}(h^{2})=\mathcal{O}(h)\]
                         </div>
                         <p class="text-xs text-slate-400 leading-relaxed">
-                            بنابر این خطای سراسری از مرتبه $\mathcal{O}(h)$ است. به همین دلیل روش اویلر یک روش <strong>مرتبه اول</strong> نامیده می‌شود. اگر اندازه گام $h$ را نصف کنید خطای سراسری تقریباً نصف می‌شود.
+                            بنابر این خطای سراسری از مرتبه \(\mathcal{O}(h)\) است. به همین دلیل روش اویلر یک روش <strong>مرتبه اول</strong> نامیده می‌شود. اگر اندازه گام \(h\) را نصف کنید خطای سراسری تقریباً نصف می‌شود.
                         </p>
                     </div>
 
@@ -338,9 +352,9 @@
                         <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
                             <h4 class="text-xs font-bold text-slate-200">معادله تست خطی استاندارد:</h4>
                             <p class="text-xs text-slate-400">برای تحلیل پایداری معمولاً از معادله زیر استفاده می‌شود:</p>
-                            <div class="font-mono text-sm text-center text-accent-blue">$$y^{\prime}=\lambda y$$</div>
+                            <div class="font-mono text-sm text-center text-accent-blue">\[y^{\prime}=\lambda y\]</div>
                             <p class="text-[10px] text-slate-400">
-                                در اینجا فرض می‌کنیم $\lambda$ یک عدد حقیقی منفی یا یک عدد مختلط با بخش حقیقی منفی است که جواب تحلیلی آن به سمت صفر میل می‌کند.
+                                در اینجا فرض می‌کنیم \(\lambda\) یک عدد حقیقی منفی یا یک عدد مختلط با بخش حقیقی منفی است که جواب تحلیلی آن به سمت صفر میل می‌کند.
                             </p>
                         </div>
                     </div>
@@ -350,16 +364,16 @@
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">ناحیه پایداری مطلق</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">اکنون روش اویلر را روی معادله تست پیاده‌سازی می‌کنیم:</p>
                         <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800 text-xs font-mono space-y-1 text-center">
-                            <p>$$y_{n+1}=y_{n}+h\cdot f(t_{n},y_{n})$$</p>
-                            <p>$$y_{n+1}=y_{n}+h(\lambda y_{n})$$</p>
-                            <p class="text-accent-mint font-bold">$$y_{n+1}=(1+h\lambda)y_{n}$$</p>
+                            <p>\[y_{n+1}=y_{n}+h\cdot f(t_{n},y_{n})\]</p>
+                            <p>\[y_{n+1}=y_{n}+h(\lambda y_{n})\]</p>
+                            <p class="text-accent-mint font-bold">\[y_{n+1}=(1+h\lambda)y_{n}\]</p>
                         </div>
                         <p class="text-xs text-slate-400">برای اینکه دچار نوسان شدید نشویم، باید ضریب تغییرات کمتر یا مساوی ۱ باشد:</p>
                         <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800 text-center font-mono text-xs text-accent-gold">
-                            $$|1+h\lambda|\le1$$
+                            \[|1+h\lambda|\le1\]
                         </div>
                         <p class="text-[11px] text-slate-400 leading-relaxed">
-                            توجه داشته باشید که حتی اگر خطای موضعی پذیرفتنی باشد، باید $h$ را به اندازه کافی کوچک نگه داریم تا جواب نوسان نکند. به محدوده‌ای از $h\lambda$ که جواب در آن نوسان شدید ندارد، <strong>ناحیه پایداری مطلق</strong> می‌گویند.
+                            توجه داشته باشید که حتی اگر خطای موضعی پذیرفتنی باشد، باید \(h\) را به اندازه کافی کوچک نگه داریم تا جواب نوسان نکند. به محدوده‌ای از \(h\lambda\) که جواب در آن نوسان شدید ندارد، <strong>ناحیه پایداری مطلق</strong> می‌گویند.
                         </p>
                     </div>
 
@@ -368,14 +382,14 @@
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">روش اویلر پس‌رو (Backward Euler)</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">روش اویلر پس رو به صورت زیر تعریف می‌شود:</p>
                         <div class="bg-navy-900/60 p-4 rounded-xl border border-navy-800 font-mono text-sm text-center text-accent-mint">
-                            $$y_{n+1}=y_{n}+h~f(t_{n+1},y_{n+1})$$
+                            \[y_{n+1}=y_{n}+h~f(t_{n+1},y_{n+1})\]
                         </div>
                         <h4 class="font-bold text-xs text-white">چرا پس رو؟</h4>
                         <p class="text-xs text-slate-400 leading-relaxed">
                             علت آن این است که در تقریب مشتق از تفاضل عقب‌رو استفاده می‌شود:
                         </p>
                         <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800 text-center font-mono text-xs text-accent-blue">
-                            $$y^{\prime}(t_{n+1})\approx\frac{y_{n+1}-y_{n}}{h}$$
+                            \[y^{\prime}(t_{n+1})\approx\frac{y_{n+1}-y_{n}}{h}\]
                         </div>
                     </div>
 
@@ -384,16 +398,16 @@
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">استخراج فرمول اویلر پس رو</h3>
                         <p class="text-xs text-slate-300">چون طبق معادله دیفرانسیل شیب در گام بعدی را داریم:</p>
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 font-mono text-xs space-y-2 text-center">
-                            <p>$$y^{\prime}(t_{n+1})=f(t_{n+1},y_{n+1})$$</p>
-                            <p>$$\frac{y_{n+1}-y_{n}}{h}=f(t_{n+1},y_{n+1})$$</p>
-                            <p class="text-accent-blue">$$\implies y_{n+1}-y_{n}=hf(t_{n+1},y_{n+1})$$</p>
+                            <p>\[y^{\prime}(t_{n+1})=f(t_{n+1},y_{n+1})\]</p>
+                            <p>\[\frac{y_{n+1}-y_{n}}{h}=f(t_{n+1},y_{n+1})\]</p>
+                            <p class="text-accent-blue">\[\implies y_{n+1}-y_{n}=hf(t_{n+1},y_{n+1})\]</p>
                         </div>
                         <p class="text-xs text-slate-300">در نتیجه فرمول نهایی بدست می‌آید:</p>
                         <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800 font-mono text-sm text-center text-accent-mint">
-                            $$y_{n+1}=y_{n}+hf(t_{n+1},y_{n+1})$$
+                            \[y_{n+1}=y_{n}+hf(t_{n+1},y_{n+1})\]
                         </div>
                         <p class="text-[11px] text-slate-400">
-                            پس نام پس‌رو از این می‌آید که مشتق را در انتهای بازه یعنی $t_{n+1}$ تقریب می‌زنیم نه در ابتدای آن.
+                            پس نام پس‌رو از این می‌آید که مشتق را در انتهای بازه یعنی \(t_{n+1}\) تقریب می‌زنیم نه در ابتدای آن.
                         </p>
                     </div>
 
@@ -423,13 +437,13 @@
                             بحث حل پایه‌ای IVP را با توضیحی در مورد حل دستگاه معادلات دیفرانسیل کامل می‌کنیم. در حالت ساده یک مسئله مقدار اولیه به شکل زیر است:
                         </p>
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 font-mono text-xs text-center text-accent-blue">
-                            $$y^{\prime}(t)=f(t,y(t)) \quad , \quad y(t_{0})=y_{0}$$
+                            \[y^{\prime}(t)=f(t,y(t)) \quad , \quad y(t_{0})=y_{0}\]
                         </div>
                         <ul class="text-xs text-slate-400 space-y-1">
-                            <li><i class="fa-solid fa-circle text-[6px] text-accent-gold ml-1"></i> $t$: تابع مستقل</li>
-                            <li><i class="fa-solid fa-circle text-[6px] text-accent-gold ml-1"></i> $y(t)$: تابع مجهول</li>
-                            <li><i class="fa-solid fa-circle text-[6px] text-accent-gold ml-1"></i> $f(t,y)$: تابع داده شده</li>
-                            <li><i class="fa-solid fa-circle text-[6px] text-accent-gold ml-1"></i> $y_0$: مقدار اولیه در زمان $t_0$</li>
+                            <li><i class="fa-solid fa-circle text-[6px] text-accent-gold ml-1"></i> \(t\): تابع مستقل</li>
+                            <li><i class="fa-solid fa-circle text-[6px] text-accent-gold ml-1"></i> \(y(t)\): تابع مجهول</li>
+                            <li><i class="fa-solid fa-circle text-[6px] text-accent-gold ml-1"></i> \(f(t,y)\): تابع داده شده</li>
+                            <li><i class="fa-solid fa-circle text-[6px] text-accent-gold ml-1"></i> \(y_0\): مقدار اولیه در زمان \(t_0\)</li>
                         </ul>
                     </div>
 
@@ -437,16 +451,16 @@
                     <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۱۶: حالت برداری در دستگاه معادلات">
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">حالت برداری در دستگاه معادلات دیفرانسیل</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            در بسیاری از مسائل واقعی فقط یک کمیت مجهول نداریم و چندین کمیت بر روی یکدیگر اثر می‌گذارند؛ اینجاست که به دستگاه‌های معادلات دیفرانسیل می‌رسیم. در حالت کلی‌تر، تابع مجهول را به صورت برداری در نظر می‌گیریم (جای یک مجهول، $m$ مجهول داریم):
+                            در بسیاری از مسائل واقعی فقط یک کمیت مجهول نداریم و چندین کمیت بر روی یکدیگر اثر می‌گذارند؛ اینجاست که به دستگاه‌های معادلات دیفرانسیل می‌رسیم. در حالت کلی‌تر، تابع مجهول را به صورت برداری در نظر می‌گیریم (جای یک مجهول، \(m\) مجهول داریم):
                         </p>
                         <div class="grid grid-cols-2 gap-4 text-center font-mono text-xs">
                             <div class="bg-navy-900/40 p-3 rounded-xl border border-navy-800">
                                 <span class="text-[10px] text-slate-400 block mb-1">بردار مجهولات:</span>
-                                $$y(t)=\begin{bmatrix}y_{1}(t)\\ y_{2}(t)\\ \vdots\\ y_{n}(t)\end{bmatrix}$$
+                                \[y(t)=\begin{bmatrix}y_{1}(t)\\ y_{2}(t)\\ \vdots\\ y_{n}(t)\end{bmatrix}\]
                             </div>
                             <div class="bg-navy-900/40 p-3 rounded-xl border border-navy-800">
                                 <span class="text-[10px] text-slate-400 block mb-1">بردار مشتقات:</span>
-                                $$y^{\prime}(t)=\begin{bmatrix}y_{1}^{\prime}(t)\\ y_{2}^{\prime}(t)\\ \vdots\\ y_{n}^{\prime}(t)\end{bmatrix}$$
+                                \[y^{\prime}(t)=\begin{bmatrix}y_{1}^{\prime}(t)\\ y_{2}^{\prime}(t)\\ \vdots\\ y_{n}^{\prime}(t)\end{bmatrix}\]
                             </div>
                         </div>
                     </div>
@@ -456,13 +470,13 @@
                         <h3 class="text-xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3">مسئله مقدار اولیه در دستگاه‌ها</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                             <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
-                                $$y^{\prime}(t)=f(t,y(t)), \quad y(t_{0})=y_{0}$$
-                                $$f(t,y)=\begin{bmatrix}f_{1}(t,y)\\ f_{2}(t,y)\\ \vdots\\ f_{m}(t,y)\end{bmatrix} \quad y_{0}=\begin{bmatrix}y_{10}\\ y_{2,0}\\ \vdots\\ y_{n,0}\end{bmatrix}$$
+                                \[y^{\prime}(t)=f(t,y(t)), \quad y(t_{0})=y_{0}\]
+                                \[f(t,y)=\begin{bmatrix}f_{1}(t,y)\\ f_{2}(t,y)\\ \vdots\\ f_{m}(t,y)\end{bmatrix} \quad y_{0}=\begin{bmatrix}y_{10}\\ y_{2,0}\\ \vdots\\ y_{n,0}\end{bmatrix}\]
                             </div>
                             <div class="bg-navy-900/50 p-3 rounded-xl border border-navy-800 flex flex-col justify-center">
                                 <span class="text-[10px] text-slate-400 font-bold mb-1">در نهایت دستگاه به شکل زیر باز می‌شود:</span>
                                 <div class="font-mono text-[10px] text-slate-300">
-                                    $$\begin{cases}y_{1}^{\prime}(t)=f_{1}(t,y_{1}(t),y_{2}(t),...,y_{n}(t))\\ y_{2}^{\prime}(t)=f_{2}(t,y_{1}(t),...,y_{n}(t))\\ \vdots\\ y_{n}^{\prime}(t)=f_{n}(t,y_{1}(t),y_{2}(t),...,y_{n}(t))\end{cases}$$
+                                    \[\begin{cases}y_{1}^{\prime}(t)=f_{1}(t,y_{1}(t),y_{2}(t),...,y_{n}(t))\\ y_{2}^{\prime}(t)=f_{2}(t,y_{1}(t),...,y_{n}(t))\\ \vdots\\ y_{n}^{\prime}(t)=f_{n}(t,y_{1}(t),y_{2}(t),...,y_{n}(t))\end{cases}\]
                                 </div>
                             </div>
                         </div>
@@ -475,11 +489,11 @@
                             دستگاه معادلات دیفرانسیل خطی مرتبه اول زیر را در نظر بگیرید:
                         </p>
                         <div class="bg-navy-900/60 p-4 rounded-xl border border-navy-800 font-mono text-sm space-y-1">
-                            $$\frac{dx}{dt}=2x-y$$
-                            $$\frac{dy}{dt}=x+3y$$
+                            \[\frac{dx}{dt}=2x-y\]
+                            \[\frac{dy}{dt}=x+3y\]
                         </div>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            با شرط اولیه $x(0)=1$ و $y(0)=2$، مقدار تقریبی در گام $h=0.1$ را به فرم ماتریسی محاسبه کنید.
+                        <p dir="rtl" class="text-xs text-slate-400 leading-relaxed">
+                            با شرط اولیه \(x(0)=1\) و \(y(0)=2\)، مقدار تقریبی در گام \(h=0.1\) را به فرم ماتریسی محاسبه کنید.
                         </p>
                     </div>
 
@@ -489,18 +503,18 @@
                         <p class="text-xs text-slate-300">ابتدا دستگاه را به صورت فرم ماتریسی می‌نویسیم:</p>
                         <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs">
                             <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-850">
-                                $$Y=\begin{bmatrix}x\\ y\end{bmatrix}$$
+                                \[Y=\begin{bmatrix}x\\ y\end{bmatrix}\]
                             </div>
                             <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-850">
-                                $$A=\begin{bmatrix}2&-1\\ 1&3\end{bmatrix}$$
+                                \[A=\begin{bmatrix}2&-1\\ 1&3\end{bmatrix}\]
                             </div>
                             <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-850">
-                                $$Y_{0}=\begin{bmatrix}1\\ 2\end{bmatrix}$$
+                                \[Y_{0}=\begin{bmatrix}1\\ 2\end{bmatrix}\]
                             </div>
                         </div>
                         <p class="text-xs text-slate-300">فرمول روش اویلر به صورت ماتریسی برابر است با:</p>
                         <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800 font-mono text-sm text-center text-accent-mint">
-                            $$Y_{n+1}=Y_{n}+hAY_{n}$$
+                            \[Y_{n+1}=Y_{n}+hAY_{n}\]
                         </div>
                     </div>
 
@@ -509,12 +523,12 @@
                         <h3 class="text-xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3">محاسبات گام اول</h3>
                         <p class="text-[11px] text-slate-300">برای بدست آوردن گام اول مقادیر را در فرمول قرار می‌دهیم:</p>
                         <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-[11px] font-mono space-y-1">
-                            <p>$$Y_{1}=Y_{0}+0.1\begin{bmatrix}2&-1\\ 1&3\end{bmatrix}Y_{0}$$</p>
-                            <p>$$AY_{0}=\begin{bmatrix}2&-1\\ 1&3\end{bmatrix}\begin{bmatrix}1\\ 2\end{bmatrix}=\begin{bmatrix}(2\times1)+(-1\times2)\\ (1\times1)+(3\times2)\end{bmatrix}=\begin{bmatrix}2-2\\ 1+6\end{bmatrix}=\begin{bmatrix}0\\ 7\end{bmatrix}$$</p>
-                            <p>$$Y_{1}=\begin{bmatrix}1\\ 2\end{bmatrix}+0.1\begin{bmatrix}0\\ 7\end{bmatrix} = \begin{bmatrix}1\\ 2\end{bmatrix}+\begin{bmatrix}0\\ 0.7\end{bmatrix}=\begin{bmatrix}1\\ 2.7\end{bmatrix}$$</p>
+                            <p>\[Y_{1}=Y_{0}+0.1\begin{bmatrix}2&-1\\ 1&3\end{bmatrix}Y_{0}\]</p>
+                            <p>\[AY_{0}=\begin{bmatrix}2&-1\\ 1&3\end{bmatrix}\begin{bmatrix}1\\ 2\end{bmatrix}=\begin{bmatrix}(2\times1)+(-1\times2)\\ (1\times1)+(3\times2)\end{bmatrix}=\begin{bmatrix}2-2\\ 1+6\end{bmatrix}=\begin{bmatrix}0\\ 7\end{bmatrix}\]</p>
+                            <p>\[Y_{1}=\begin{bmatrix}1\\ 2\end{bmatrix}+0.1\begin{bmatrix}0\\ 7\end{bmatrix} = \begin{bmatrix}1\\ 2\end{bmatrix}+\begin{bmatrix}0\\ 0.7\end{bmatrix}=\begin{bmatrix}1\\ 2.7\end{bmatrix}\]</p>
                         </div>
                         <p class="text-[11px] text-slate-400">
-                            در اینجا چون $t=0.1$ بود وقتی یک گام بر می‌داریم به آن می‌رسیم پس فقط کافی است گام اول را حساب کنیم.
+                            در اینجا چون \(t=0.1\) بود وقتی یک گام بر می‌داریم به آن می‌رسیم پس فقط کافی است گام اول را حساب کنیم.
                         </p>
                     </div>
 
@@ -524,16 +538,16 @@
                         <p class="text-xs text-slate-300">دستگاه زیر را در نظر بگیرید:</p>
                         <div class="grid grid-cols-2 gap-3 text-xs font-mono">
                             <div class="bg-slate-900 p-3 rounded-lg border border-slate-850">
-                                $$\frac{dx}{dt}=-x+2y+t$$
-                                $$\frac{dy}{dt}=3x-4y-1$$
+                                \[\frac{dx}{dt}=-x+2y+t\]
+                                \[\frac{dy}{dt}=3x-4y-1\]
                             </div>
                             <div class="bg-slate-900 p-3 rounded-lg border border-slate-850">
                                 <span class="text-slate-400 text-[10px] block">مقادیر اولیه:</span>
-                                $$x(0)=2 \quad , \quad y(0)=1$$
+                                \[x(0)=2 \quad , \quad y(0)=1\]
                             </div>
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            با روش اویلر و گام $h=0.1$ مقادیر $x(0.2)$ و $y(0.2)$ را به دست آورید (مانند مثال قبل به فرم ماتریسی حل کنید).
+                            با روش اویلر و گام \(h=0.1\) مقادیر \(x(0.2)\) و \(y(0.2)\) را به دست آورید (مانند مثال قبل به فرم ماتریسی حل کنید).
                         </p>
                     </div>
 
@@ -543,7 +557,7 @@
                         <p class="text-xs text-slate-400">خلاصه بخش سوم فصل نهم روش‌های آدامز - برگرفته از کتاب مقدمه‌ای بر محاسبات علمی چارلز ف. ون لون</p>
                         <div class="bg-navy-900/60 p-4 rounded-xl border border-navy-800">
                             <h4 class="font-bold text-sm text-white mb-2">مسئله مقدار اولیه (IVP):</h4>
-                            <div class="font-mono text-sm text-center text-accent-mint">$$y^{\prime}=f(t,y), \quad y(t_{0})=y_{0}$$</div>
+                            <div class="font-mono text-sm text-center text-accent-mint">\[y^{\prime}=f(t,y), \quad y(t_{0})=y_{0}\]</div>
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
                             روش‌های آدامز پرکاربردترین خانواده از روش‌های چندگامی خطی (Linear Multistep Methods) هستند.
@@ -554,26 +568,26 @@
                     <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۲۳: روش‌های تک‌گامی در مقابل چندگامی">
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">تفاوت روش‌های تک‌گامی و چندگامی</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            در روش‌های تک‌گامی (مانند اویلر و رانگ کوتا) فقط از $y_{n}$ برای محاسبه $y_{n+1}$ استفاده می‌شود؛ اما در روش‌های چندگامی از مقادیر $y_{n}, y_{n-1}, \dots$ گام‌های پیشین کمک می‌گیریم تا به دقت بالا با کمترین تعداد محاسبه تابع $f$ برسیم.
+                            در روش‌های تک‌گامی (مانند اویلر و رانگ کوتا) فقط از \(y_{n}\) برای محاسبه \(y_{n+1}\) استفاده می‌شود؛ اما در روش‌های چندگامی از مقادیر \(y_{n}, y_{n-1}, \dots\) گام‌های پیشین کمک می‌گیریم تا به دقت بالا با کمترین تعداد محاسبه تابع \(f\) برسیم.
                         </p>
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-center font-mono text-xs text-accent-blue">
-                            $$y_{n+1}=y_{n}+h\sum_{i=-1}^{k-1}\beta_{i}f(t_{n-i},y_{n-i})$$
+                            \[y_{n+1}=y_{n}+h\sum_{i=-1}^{k-1}\beta_{i}f(t_{n-i},y_{n-i})\]
                         </div>
                         <ul class="text-xs text-slate-400 space-y-1">
-                            <li><i class="fa-solid fa-circle-check text-accent-mint ml-1"></i> آدامز-بشفورث (صریح - Explicit): اگر $\beta_{-1}=0$ باشد.</li>
-                            <li><i class="fa-solid fa-circle-check text-accent-mint ml-1"></i> آدامز-مولتن (ضمنی - Implicit): اگر $\beta_{-1}\ne0$ باشد.</li>
+                            <li><i class="fa-solid fa-circle-check text-accent-mint ml-1"></i> آدامز-بشفورث (صریح - Explicit): اگر \(\beta_{-1}=0\) باشد.</li>
+                            <li><i class="fa-solid fa-circle-check text-accent-mint ml-1"></i> آدامز-مولتن (ضمنی - Implicit): اگر \(\beta_{-1}\ne0\) باشد.</li>
                         </ul>
                     </div>
 
                     <!-- Slide 24 -->
                     <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۲۴: ایده ریاضی روش‌های آدامز">
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">ایده ریاضی روش‌های آدامز</h3>
-                        <p class="text-xs text-slate-300">معادله دیفرانسیل را در بازه $[t_{n},t_{n+1}]$ انتگرال می‌گیریم:</p>
+                        <p class="text-xs text-slate-300">معادله دیفرانسیل را در بازه \([t_{n},t_{n+1}]\) انتگرال می‌گیریم:</p>
                         <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800 text-center font-mono text-xs text-accent-mint">
-                            $$y_{n+1}=y_{n}+\int_{t_{n}}^{t_{n+1}}f(t,y)dt$$
+                            \[y_{n+1}=y_{n}+\int_{t_{n}}^{t_{n+1}}f(t,y)dt\]
                         </div>
                         <p class="text-xs text-slate-400 leading-relaxed">
-                            تابع $f$ را با یک چندجمله‌ای درون‌یاب که از نقاط گذشته (و در حالت ضمنی، نقطه جدید) می‌گذرد، جایگزین می‌کنیم. با انتگرال‌گیری دقیق از این چندجمله‌ای، ضرایب روش به دست می‌آیند. روش‌های آدامز بر پایه درون‌یابی و انتگرال‌گیری عددی بنا شده‌اند.
+                            تابع \(f\) را با یک چندجمله‌ای درون‌یاب که از نقاط گذشته (و در حالت ضمنی، نقطه جدید) می‌گذرد، جایگزین می‌کنیم. با انتگرال‌گیری دقیق از این چندجمله‌ای، ضرایب روش به دست می‌آیند. روش‌های آدامز بر پایه درون‌یابی و انتگرال‌گیری عددی بنا شده‌اند.
                         </p>
                     </div>
 
@@ -581,15 +595,15 @@
                     <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۲۵: روش آدامز-بشفورث">
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">روش آدامز-بشفورث (صریح)</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            این روش فقط از نقاط $t_{n},t_{n-1},\dots$ استفاده می‌کند و جمله $f_{n+1}$ در فرمول نیست.
+                            این روش فقط از نقاط \(t_{n},t_{n-1},\dots\) استفاده می‌کند و جمله \(f_{n+1}\) در فرمول نیست.
                         </p>
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-center font-mono text-xs text-accent-blue">
-                            $$y_{n+1}=y_{n}+h\sum_{i=0}^{k-1}\beta_{i}f_{n-i}$$
+                            \[y_{n+1}=y_{n}+h\sum_{i=0}^{k-1}\beta_{i}f_{n-i}\]
                         </div>
-                        <p class="text-xs text-slate-400">مرتبه دقت یک روش $k$-گامی آدامز-بشفورث برابر با $k$ است. ضرایب معروف:</p>
+                        <p class="text-xs text-slate-400">مرتبه دقت یک روش \(k\)-گامی آدامز-بشفورث برابر با \(k\) است. ضرایب معروف:</p>
                         <ul class="text-xs text-slate-300 space-y-1">
-                            <li><strong>k = 1:</strong> $y_{n+1}=y_{n}+hf_{n}$ (مرتبه ۱: اویلر پیشرو)</li>
-                            <li><strong>k = 2:</strong> $y_{n+1}=y_{n}+\frac{h}{2}(3f_{n}-f_{n-1})$ (مرتبه ۲)</li>
+                            <li><strong>k = 1:</strong> \(y_{n+1}=y_{n}+hf_{n}\) (مرتبه ۱: اویلر پیشرو)</li>
+                            <li><strong>k = 2:</strong> \(y_{n+1}=y_{n}+\frac{h}{2}(3f_{n}-f_{n-1})\) (مرتبه ۲)</li>
                         </ul>
                     </div>
 
@@ -598,16 +612,16 @@
                         <h3 class="text-xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3">ضرایب مرتبه‌های بالاتر آدامز-بشفورت</h3>
                         <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800 text-xs font-mono space-y-2">
                             <p class="text-accent-blue">k = 4 (مرتبه ۴):</p>
-                            <p class="text-center">$$y_{n+1}=y_{n}+\frac{h}{24}(55f_{n}-59f_{n-1}+37f_{n-2}-9f_{n-3})$$</p>
+                            <p class="text-center">\[y_{n+1}=y_{n}+\frac{h}{24}(55f_{n}-59f_{n-1}+37f_{n-2}-9f_{n-3})\]</p>
                             <p class="text-accent-blue">k = 5 (مرتبه ۵):</p>
-                            <p class="text-center text-[10px]">$$y_{n+1}=y_{n}+\frac{h}{720}(1901f_{n}-2774f_{n-1}+2616f_{n-2}-1274f_{n-3}+251f_{n-4})$$</p>
+                            <p class="text-center text-[10px]">\[y_{n+1}=y_{n}+\frac{h}{720}(1901f_{n}-2774f_{n-1}+2616f_{n-2}-1274f_{n-3}+251f_{n-4})\]</p>
                         </div>
                         <div class="grid grid-cols-2 gap-3 text-[11px] mt-1">
                             <div class="bg-emerald-950/20 p-2.5 rounded-lg border border-emerald-900/40 text-emerald-300">
-                                <strong>مزیت:</strong> هر گام فقط یک بار محاسبه $f$ جدید بدون حل معادله نیاز دارد.
+                                <strong>مزیت:</strong> هر گام فقط یک بار محاسبه \(f\) جدید بدون حل معادله نیاز دارد.
                             </div>
                             <div class="bg-red-950/20 p-2.5 rounded-lg border border-red-900/40 text-red-300">
-                                <strong>عیب:</strong> ناحیه پایداری کوچک (به ویژه برای $k \ge 3$). مناسب مسائل غیرسخت.
+                                <strong>عیب:</strong> ناحیه پایداری کوچک (به ویژه برای \(k \ge 3\)). مناسب مسائل غیرسخت.
                             </div>
                         </div>
                     </div>
@@ -616,26 +630,26 @@
                     <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۲۷: روش آدامز-مولتن">
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">روش آدامز-مولتن (ضمنی)</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            در روش ضمنی ($\beta_{-1}\ne0$)، فرمول شامل جمله مجهول گام آینده یعنی $f_{n+1}=f(t_{n+1},y_{n+1})$ است:
+                            در روش ضمنی (\(\beta_{-1}\ne0\))، فرمول شامل جمله مجهول گام آینده یعنی \(f_{n+1}=f(t_{n+1},y_{n+1})\) است:
                         </p>
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-center font-mono text-xs text-accent-blue">
-                            $$y_{n+1}=y_{n}+h\sum_{i=-1}^{k-1}\beta_{i}f_{n-i}$$
+                            \[y_{n+1}=y_{n}+h\sum_{i=-1}^{k-1}\beta_{i}f_{n-i}\]
                         </div>
                         <p class="text-xs text-slate-400 leading-relaxed">
-                            در عمل از یک روش $k$-گامی که اطلاعات گذشته را دارد استفاده می‌شود و مرتبه آن $k+1$ به دست می‌آید.
+                            در عمل از یک روش \(k\)-گامی که اطلاعات گذشته را دارد استفاده می‌شود و مرتبه آن \(k+1\) به دست می‌آید.
                         </p>
                         <p class="text-xs text-slate-300 font-bold">ضریب کلیدی برای k = 0 (اویلر پسرو):</p>
                         <div class="bg-navy-900/60 p-2 text-center rounded border border-navy-800 font-mono text-xs text-accent-mint">
-                            $$y_{n+1}=y_{n}+hf_{n+1} \quad \text{(مرتبه ۱)}$$
+                            \[y_{n+1}=y_{n}+hf_{n+1} \quad \text{(مرتبه ۱)}\]
                         </div>
                     </div>
 
                     <!-- Slide 28 -->
                     <div class="slide-frame flex-col justify-center space-y-3 w-full h-full text-right" data-title="۲۸: مزایا و چالش‌های آدامز-مولتن">
                         <h3 class="text-xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3">مزایا و چالش‌های آدامز-مولتن</h3>
-                        <p class="text-xs text-slate-300">ضریب معروف مرتبه ۴ ($k=3$):</p>
+                        <p class="text-xs text-slate-300">ضریب معروف مرتبه ۴ (\(k=3\)):</p>
                         <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 font-mono text-xs text-center text-accent-blue">
-                            $$y_{n+1}=y_{n}+\frac{h}{24}(9f_{n+1}+19f_{n}-5f_{n-1}+f_{n-2})$$
+                            \[y_{n+1}=y_{n}+\frac{h}{24}(9f_{n+1}+19f_{n}-5f_{n-1}+f_{n-2})\]
                         </div>
                         <p class="text-xs text-slate-400">این فرمول هم‌ارز با AB4 اما بسیار دقیق‌تر است.</p>
                         <div class="grid grid-cols-2 gap-3 text-xs mt-2">
@@ -643,7 +657,7 @@
                                 <strong>مزیت:</strong> پایداری بهتر و خطای برشی موضعی (LTE) کوچک‌تر نسبت به بشفورث هم‌مرتبه.
                             </div>
                             <div class="bg-red-950/25 p-3 rounded-lg border border-red-900/40 text-red-300">
-                                <strong>چالش:</strong> در هر گام باید یک معادله غیرخطی (تکرار نیوتن) حل شود، زیرا $y_{n+1}$ در دو طرف ظاهر می‌شود.
+                                <strong>چالش:</strong> در هر گام باید یک معادله غیرخطی (تکرار نیوتن) حل شود، زیرا \(y_{n+1}\) در دو طرف ظاهر می‌شود.
                             </div>
                         </div>
                     </div>
@@ -695,11 +709,11 @@
                         <div class="grid grid-cols-2 gap-3 text-[11px]">
                             <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 space-y-1">
                                 <span class="font-bold text-accent-blue">۱. پیشگویی (P):</span>
-                                <p class="text-slate-400">تخمین اولیه $y_{n+1}^{(p)}$ با فرمول صریح AB محاسبه می‌شود.</p>
+                                <p class="text-slate-400">تخمین اولیه \(y_{n+1}^{(p)}\) با فرمول صریح AB محاسبه می‌شود.</p>
                             </div>
                             <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 space-y-1">
                                 <span class="font-bold text-accent-mint">۲. ارزیابی (E):</span>
-                                <p class="text-slate-400">مقدار شیب پیشگو $f_{n+1}^{(p)}=f(t_{n+1},y_{n+1}^{(p)})$ محاسبه می‌گردد.</p>
+                                <p class="text-slate-400">مقدار شیب پیشگو \(f_{n+1}^{(p)}=f(t_{n+1},y_{n+1}^{(p)})\) محاسبه می‌گردد.</p>
                             </div>
                             <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 space-y-1">
                                 <span class="font-bold text-purple-400">۳. اصلاح (C):</span>
@@ -707,7 +721,7 @@
                             </div>
                             <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 space-y-1">
                                 <span class="font-bold text-pink-400">۴. ارزیابی مجدد (E):</span>
-                                <p class="text-slate-400">مقدار نهایی شیب $f_{n+1}=f(t_{n+1},y_{n+1})$ برای گام بعدی ذخیره می‌شود.</p>
+                                <p class="text-slate-400">مقدار نهایی شیب \(f_{n+1}=f(t_{n+1},y_{n+1})\) برای گام بعدی ذخیره می‌شود.</p>
                             </div>
                         </div>
                     </div>
@@ -716,17 +730,17 @@
                     <div class="slide-frame flex-col justify-center space-y-3 w-full h-full text-right" data-title="۳۱: نمونه کلاسیک و کنترل خطا">
                         <h3 class="text-xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3">نمونه کلاسیک و کنترل خطا</h3>
                         <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-[10px] font-mono space-y-1">
-                            <p class="text-accent-blue">$$y_{n+1}^{(p)}=y_{n}+\frac{h}{24}(55f_{n}-59f_{n-1}+37f_{n-2}-9f_{n-3})$$</p>
-                            <p class="text-accent-mint">$$y_{n+1}=y_{n}+\frac{h}{24}(9f(t_{n+1},y_{n+1}^{(p)})+19f_{n}-5f_{n-1}+f_{n-2})$$</p>
+                            <p class="text-accent-blue">\[y_{n+1}^{(p)}=y_{n}+\frac{h}{24}(55f_{n}-59f_{n-1}+37f_{n-2}-9f_{n-3})\]</p>
+                            <p class="text-accent-mint">\[y_{n+1}=y_{n}+\frac{h}{24}(9f(t_{n+1},y_{n+1}^{(p)})+19f_{n}-5f_{n-1}+f_{n-2})\]</p>
                         </div>
                         <div class="grid grid-cols-2 gap-3 text-[11px] mt-1">
                             <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800">
                                 <span class="font-bold text-slate-200">تخمین خطای رایگان میلن:</span>
-                                <p class="font-mono text-accent-gold text-center mt-1">$$Error \approx\frac{1}{14}|y_{n+1}-y_{n+1}^{(p)}|$$</p>
+                                <p class="font-mono text-accent-gold text-center mt-1">\[Error \approx\frac{1}{14}|y_{n+1}-y_{n+1}^{(p)}|\]</p>
                             </div>
                             <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800">
                                 <span class="font-bold text-slate-200">کنترل طول گام وفقی:</span>
-                                <p class="font-mono text-accent-gold text-center mt-1">$$h_{new}=h_{old}\cdot(\frac{Tol}{Est})^{\frac{1}{p+1}}$$</p>
+                                <p class="font-mono text-accent-gold text-center mt-1">\[h_{new}=h_{old}\cdot(\frac{Tol}{Est})^{\frac{1}{p+1}}\]</p>
                             </div>
                         </div>
                     </div>
@@ -737,7 +751,7 @@
                         <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-1">
                             <h4 class="font-bold text-xs text-accent-blue">راه‌اندازی (Starting Values):</h4>
                             <p class="text-[11px] text-slate-400 leading-relaxed">
-                                روش‌های چندگامی به مقادیر اولیه گذشته نیاز دارند. این مقادیر را باید با یک روش تک‌گامی دقیق مانند رانگ کوتای مرتبه ۴ تولید کرد یا از $k=1$ شروع کرده و مرتبه را به تدریج افزایش داد.
+                                روش‌های چندگامی به مقادیر اولیه گذشته نیاز دارند. این مقادیر را باید با یک روش تک‌گامی دقیق مانند رانگ کوتای مرتبه ۴ تولید کرد یا از \(k=1\) شروع کرده و مرتبه را به تدریج افزایش داد.
                             </p>
                         </div>
                         <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-1">
@@ -766,7 +780,7 @@
                             </div>
                         </div>
                         <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-xs mt-1">
-                            <strong class="text-accent-blue">مرتبه دقت:</strong> اگر روش دارای مرتبه $p$ باشد، خطای موضعی آن از مرتبه $\mathcal{O}(h^{p+1})$ و خطای کلی بازه $\mathcal{O}(h^{p})$ است. افزایش مرتبه دقت باعث کاهش محدوده پایداری می‌شود.
+                            <strong class="text-accent-blue">مرتبه دقت:</strong> اگر روش دارای مرتبه \(p\) باشد، خطای موضعی آن از مرتبه \(\mathcal{O}(h^{p+1})\) و خطای کلی بازه \(\mathcal{O}(h^{p})\) است. افزایش مرتبه دقت باعث کاهش محدوده پایداری می‌شود.
                         </div>
                     </div>
 
@@ -832,13 +846,13 @@
                             <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800 space-y-1">
                                 <h4 class="font-bold text-white"><i class="fa-solid fa-code text-accent-blue ml-1"></i> سادگی کد:</h4>
                                 <p class="text-slate-400 leading-relaxed text-[11px]">
-                                    اگر تابع $f$ ارزان است و سادگی پیاده‌سازی مهم است، رانگ‌کوتا (RK) گزینه اول شماست.
+                                    اگر تابع \(f\) ارزان است و سادگی پیاده‌سازی مهم است، رانگ‌کوتا (RK) گزینه اول شماست.
                                 </p>
                             </div>
                             <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800 space-y-1">
                                 <h4 class="font-bold text-white"><i class="fa-solid fa-gauge-high text-accent-mint ml-1"></i> بهینگی محاسباتی:</h4>
                                 <p class="text-slate-400 leading-relaxed text-[11px]">
-                                    اگر محاسبه $f$ گران است، روش‌های پیشگو-اصلاح‌گر آدامز (PECE) به مراتب سریع‌تر و کارآمدتر هستند.
+                                    اگر محاسبه \(f\) گران است، روش‌های پیشگو-اصلاح‌گر آدامز (PECE) به مراتب سریع‌تر و کارآمدتر هستند.
                                 </p>
                             </div>
                             <div class="bg-navy-900/60 p-3 rounded-xl border border-navy-800 space-y-1">
@@ -914,6 +928,7 @@
         let currentSlideIndex = 0;
         let slideFrames = [];
         let isSidebarPinned = true;
+        let mathTypesetQueue = Promise.resolve();
 
         window.addEventListener('DOMContentLoaded', () => {
             slideFrames = document.querySelectorAll('.slide-frame');
@@ -932,30 +947,17 @@
             });
 
             // Initial math parse
-            setTimeout(renderMath, 400);
+            setTimeout(typesetMath, 400);
         });
 
         // Parse LaTeX formulas inside presentation
-        function renderMath() {
-            if (typeof renderMathInElement === 'function') {
-                renderMathInElement(document.body, {
-                    delimiters: [
-                        {left: '$$', right: '$$', display: true},
-                        {left: '$', right: '$', display: false},
-                        {left: '\\(', right: '\\)', display: false},
-                        {left: '\\[', right: '\\]', display: true}
-                    ],
-                    throwOnError: false,
-                    strict: false,
-                    trust: true,
-                    macros: {
-                        "\\R": "\\mathbb{R}",
-                        "\\N": "\\mathbb{N}"
-                    }
-                });
-                console.log('Math rendering completed');
+        function typesetMath() {
+            if (!window.__mathJaxReady || !window.MathJax || typeof MathJax.typesetPromise !== 'function') {
+                return;
             }
+            mathTypesetQueue = mathTypesetQueue.then(() => MathJax.typesetPromise());
         }
+        window.typesetMath = typesetMath;
 
         // Display targeted slide index
         function showSlide(index) {
@@ -983,7 +985,7 @@
                 }
             });
 
-            renderMath();
+            typesetMath();
         }
 
         function nextSlide() {
@@ -1011,22 +1013,22 @@
             slideJumpSelect.innerHTML = '';
 
             slideFrames.forEach((frame, idx) => {
-                const title = frame.getAttribute('data-title') || `اسلاید ${idx + 1}`;
+                const title = frame.getAttribute('data-title') || `اسلاید \({idx + 1}`;
                 
                 // Sidebar item
                 const btn = document.createElement('button');
                 btn.className = 'sidebar-btn w-full text-right px-4 py-3 rounded-xl text-xs font-semibold hover:bg-navy-800 hover:text-white transition-all flex items-center justify-between border-b border-navy-950/50';
                 btn.onclick = () => jumpToSlide(idx);
                 btn.innerHTML = `
-                    <span class="truncate pl-2">${title}</span>
-                    <span class="text-[10px] text-slate-500 font-mono">#${idx + 1}</span>
+                    <span class="truncate pl-2">\){title}</span>
+                    <span class="text-[10px] text-slate-500 font-mono">#\({idx + 1}</span>
                 `;
                 sidebarList.appendChild(btn);
 
                 // Option item
                 const opt = document.createElement('option');
                 opt.value = idx;
-                opt.textContent = `${idx + 1}. ${title}`;
+                opt.textContent = `\){idx + 1}. \({title}`;
                 slideJumpSelect.appendChild(opt);
             });
         }
@@ -1052,7 +1054,7 @@
         function toggleFullScreen() {
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen().catch(err => {
-                    console.error(`Error attempting to enable full-screen mode: ${err.message}`);
+                    console.error(`Error attempting to enable full-screen mode: \){err.message}`);
                 });
             } else {
                 document.exitFullscreen();
@@ -1126,7 +1128,7 @@
                             fill: false
                         },
                         {
-                            label: `Euler Approximation (h = ${h.toFixed(2)})`,
+                            label: `Euler Approximation (h = \({h.toFixed(2)})`,
                             data: eulerData,
                             borderColor: '#fbbf24',
                             backgroundColor: 'rgba(251, 191, 36, 0.2)',
@@ -1183,7 +1185,7 @@
                     // Update Euler data
                     const newEulerData = generateEulerApproximation(h);
                     eulerChart.data.datasets[1].data = newEulerData;
-                    eulerChart.data.datasets[1].label = `Euler Approximation (h = ${h.toFixed(2)})`;
+                    eulerChart.data.datasets[1].label = `Euler Approximation (h = \){h.toFixed(2)})`;
                     eulerChart.update('none'); // Smooth update without animation
                 });
             }

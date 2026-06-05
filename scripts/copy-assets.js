@@ -46,22 +46,10 @@ copyDir(
   path.join(distDir, "vendor/fontawesome/webfonts")
 );
 
-// KaTeX CSS + JS + auto-render + fonts.
-copyFile(
-  path.join(rootDir, "node_modules/katex/dist/katex.min.css"),
-  path.join(distDir, "vendor/katex/katex.min.css")
-);
-copyFile(
-  path.join(rootDir, "node_modules/katex/dist/katex.min.js"),
-  path.join(distDir, "vendor/katex/katex.min.js")
-);
-copyFile(
-  path.join(rootDir, "node_modules/katex/dist/contrib/auto-render.min.js"),
-  path.join(distDir, "vendor/katex/contrib/auto-render.min.js")
-);
+// MathJax bundle (local deployment, no CDN).
 copyDir(
-  path.join(rootDir, "node_modules/katex/dist/fonts"),
-  path.join(distDir, "vendor/katex/fonts")
+  path.join(rootDir, "node_modules/mathjax"),
+  path.join(distDir, "vendor/mathjax")
 );
 
 // Chart.js UMD build.
@@ -74,10 +62,18 @@ copyIfExists(
   path.join(distDir, "vendor/chart.js/chart.umd.js")
 );
 
-// Vazirmatn font files referenced by Tailwind output.
+// Vazirmatn package files for local static hosting.
 copyDir(
-  path.join(rootDir, "node_modules/@fontsource/vazirmatn/files"),
-  path.join(distDir, "files")
+  path.join(rootDir, "node_modules/@fontsource/vazirmatn"),
+  path.join(distDir, "vendor/fonts/vazirmatn")
 );
+
+// Align compiled font URLs to copied vendor path.
+const tailwindCssPath = path.join(distDir, "tailwind.css");
+if (fs.existsSync(tailwindCssPath)) {
+  const css = fs.readFileSync(tailwindCssPath, "utf8");
+  const rewrittenCss = css.replace(/url\(files\//g, "url(./vendor/fonts/vazirmatn/files/");
+  fs.writeFileSync(tailwindCssPath, rewrittenCss, "utf8");
+}
 
 console.log("Assets copied to dist/ successfully.");
