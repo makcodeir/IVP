@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMath()"></script>
+    <!-- Chart.js for Interactive Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -115,7 +117,7 @@
             </button>
             <!-- Progress Counter -->
             <div class="bg-navy-800 px-4 py-1.5 rounded-xl text-xs font-bold border border-navy-700 shadow-inner">
-                اسلاید <span id="current-slide-index" class="text-accent-gold font-black">۱</span> از <span class="text-slate-400">۳۸</span>
+                اسلاید <span id="current-slide-index" class="text-accent-gold font-black">۱</span> از <span class="text-slate-400">۳۹</span>
             </div>
         </div>
     </header>
@@ -130,7 +132,7 @@
                     <i class="fa-solid fa-bars-staggered text-accent-gold"></i>
                     لیست اسلایدهای ارائه
                 </h2>
-                <span class="text-[10px] bg-navy-800 text-slate-400 px-2 py-0.5 rounded font-mono">38 Slides</span>
+                <span class="text-[10px] bg-navy-800 text-slate-400 px-2 py-0.5 rounded font-mono">39 Slides</span>
             </div>
             
             <div class="flex-grow overflow-y-auto p-2 space-y-1" id="sidebar-list">
@@ -303,6 +305,50 @@
 
                     <!-- Slide 9 -->
                     <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۹: خطای سراسری">
+                        <h3 class="text-xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">نمودار خطای سراسری</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed text-right">
+                            با تغییر اندازه گام می‌توانید تأثیر آن را بر دقت جواب عددی مشاهده کنید. معادله زیر را در نظر بگیرید:
+                        </p>
+                        
+                        <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-800 text-center">
+                            <div class="font-mono text-sm text-accent-blue">$$y'=-y$$</div>
+                            <div class="text-[10px] text-slate-400 mt-1">با شرط اولیه:</div>
+                            <div class="font-mono text-sm text-accent-mint">$$y(0)=1$$</div>
+                        </div>
+                        
+                        <!-- Interactive Chart Container -->
+                        <div class="bg-navy-950/60 p-4 rounded-xl border border-navy-800 shadow-lg">
+                            <div class="mb-3 flex items-center justify-between">
+                                <label class="text-xs font-bold text-slate-300">اندازه گام:</label>
+                                <div class="flex items-center gap-3">
+                                    <input 
+                                        type="range" 
+                                        id="stepSizeSlider" 
+                                        min="0.05" 
+                                        max="1.5" 
+                                        step="0.05" 
+                                        value="0.5"
+                                        class="w-48 h-2 bg-navy-800 rounded-lg appearance-none cursor-pointer accent-accent-gold"
+                                    >
+                                    <span id="stepSizeValue" class="text-sm font-mono font-bold text-accent-gold bg-navy-900 px-3 py-1 rounded-lg border border-navy-700">0.50</span>
+                                </div>
+                            </div>
+                            <canvas id="eulerChart" class="w-full" style="max-height: 280px;"></canvas>
+                        </div>
+                        
+                        <div class="bg-navy-900/40 p-3 rounded-lg border border-navy-800">
+                            <p class="text-xs text-slate-300 leading-relaxed text-right mb-2">
+                                <strong class="text-accent-gold">مشاهده:</strong> با کوچک‌تر شدن اندازه گام، جواب عددی به منحنی دقیق نزدیک‌تر می‌شود و خطای سراسری کاهش می‌یابد.
+                            </p>
+                            <div class="text-center text-xs text-slate-400">
+                                جواب تحلیلی:
+                                <span class="font-mono text-accent-mint mx-1">$$y=e^{-t}$$</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 10: Original Global Error Slide -->
+                    <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۱۰: خطای سراسری">
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">خطای سراسری (Global Error)</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
                             خطای سراسری، خطای انباشته شده پس از گذشت چندین گام است. در هر گام ما خطایی از مرتبه $\mathcal{O}(h^{2})$ وارد سیستم می‌کنیم:
@@ -315,8 +361,8 @@
                         </p>
                     </div>
 
-                    <!-- Slide 10 -->
-                    <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۱۰: بررسی پایداری در روش اویلر">
+                    <!-- Slide 11 -->
+                    <div class="slide-frame flex-col justify-center space-y-4 w-full h-full text-right" data-title="۱۱: بررسی پایداری در روش اویلر">
                         <h3 class="text-2xl font-bold text-accent-gold border-r-4 border-accent-gold pr-3 pb-1">بررسی پایداری در روش اویلر</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
                             بررسی پایداری بدین منظور صورت می‌گیرد که مشخص شود آیا انباشت خطاهای موضعی روی هم ممکن است سبب نوسان یا انفجار شدید جواب عددی گردد یا خیر.
@@ -1044,6 +1090,141 @@
                 document.exitFullscreen();
             }
         }
+
+        // Euler Method Interactive Simulator
+        let eulerChart = null;
+
+        function initEulerSimulator() {
+            const canvas = document.getElementById('eulerChart');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            
+            // Initial step size
+            let h = 0.5;
+
+            // Generate exact solution data
+            function generateExactSolution() {
+                const data = [];
+                const tMax = 5;
+                const steps = 200; // Dense sampling for smooth curve
+                for (let i = 0; i <= steps; i++) {
+                    const t = (tMax / steps) * i;
+                    const y = Math.exp(-t);
+                    data.push({x: t, y: y});
+                }
+                return data;
+            }
+
+            // Generate Euler approximation
+            function generateEulerApproximation(stepSize) {
+                const data = [];
+                const tMax = 5;
+                let t = 0;
+                let y = 1; // Initial condition: y(0) = 1
+
+                data.push({x: t, y: y});
+
+                while (t < tMax) {
+                    // Euler update: y_{n+1} = y_n + h * f(t_n, y_n)
+                    // where f(t, y) = -y
+                    const f = -y;
+                    y = y + stepSize * f;
+                    t = t + stepSize;
+                    
+                    if (t > tMax) t = tMax;
+                    data.push({x: t, y: y});
+                }
+
+                return data;
+            }
+
+            // Create chart
+            const exactData = generateExactSolution();
+            const eulerData = generateEulerApproximation(h);
+
+            eulerChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Exact Solution: y = e^(-t)',
+                            data: exactData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: `Euler Approximation (h = ${h.toFixed(2)})`,
+                            data: eulerData,
+                            borderColor: '#fbbf24',
+                            backgroundColor: 'rgba(251, 191, 36, 0.2)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 4,
+                            pointBackgroundColor: '#fbbf24',
+                            tension: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {color: '#cbd5e1', font: {size: 11}}
+                        },
+                        title: {
+                            display: true,
+                            text: 'Comparison: Exact vs Euler Method',
+                            color: '#fbbf24',
+                            font: {size: 14, weight: 'bold'}
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            title: {display: true, text: 't', color: '#94a3b8'},
+                            ticks: {color: '#94a3b8'},
+                            grid: {color: 'rgba(148, 163, 184, 0.1)'}
+                        },
+                        y: {
+                            title: {display: true, text: 'y', color: '#94a3b8'},
+                            ticks: {color: '#94a3b8'},
+                            grid: {color: 'rgba(148, 163, 184, 0.1)'}
+                        }
+                    }
+                }
+            });
+
+            // Slider event listener
+            const slider = document.getElementById('stepSizeSlider');
+            const valueDisplay = document.getElementById('stepSizeValue');
+
+            if (slider && valueDisplay) {
+                slider.addEventListener('input', function() {
+                    h = parseFloat(this.value);
+                    valueDisplay.textContent = h.toFixed(2);
+
+                    // Update Euler data
+                    const newEulerData = generateEulerApproximation(h);
+                    eulerChart.data.datasets[1].data = newEulerData;
+                    eulerChart.data.datasets[1].label = `Euler Approximation (h = ${h.toFixed(2)})`;
+                    eulerChart.update('none'); // Smooth update without animation
+                });
+            }
+        }
+
+        // Initialize simulator when page loads
+        window.addEventListener('load', function() {
+            initEulerSimulator();
+        });
     </script>
 </body>
 </html>
