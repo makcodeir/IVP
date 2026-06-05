@@ -1013,22 +1013,22 @@
             slideJumpSelect.innerHTML = '';
 
             slideFrames.forEach((frame, idx) => {
-                const title = frame.getAttribute('data-title') || `اسلاید \({idx + 1}`;
+                const title = frame.getAttribute('data-title') || `اسلاید ${idx + 1}`;
                 
                 // Sidebar item
                 const btn = document.createElement('button');
                 btn.className = 'sidebar-btn w-full text-right px-4 py-3 rounded-xl text-xs font-semibold hover:bg-navy-800 hover:text-white transition-all flex items-center justify-between border-b border-navy-950/50';
                 btn.onclick = () => jumpToSlide(idx);
                 btn.innerHTML = `
-                    <span class="truncate pl-2">\){title}</span>
-                    <span class="text-[10px] text-slate-500 font-mono">#\({idx + 1}</span>
+                    <span class="truncate pl-2">${title}</span>
+                    <span class="text-[10px] text-slate-500 font-mono">${idx + 1}</span>
                 `;
                 sidebarList.appendChild(btn);
 
                 // Option item
                 const opt = document.createElement('option');
                 opt.value = idx;
-                opt.textContent = `\){idx + 1}. \({title}`;
+                opt.textContent = `${idx + 1}. ${title}`;
                 slideJumpSelect.appendChild(opt);
             });
         }
