@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>در دست احداث</title>
+    <style>
+        /* Reset margins and hide scrollbars */
+        body { 
+            margin: 0; 
+            padding: 0; 
+            overflow: hidden; 
+            background-color: #000; 
+            font-family: Tahoma, Arial, sans-serif; 
+        }
+        
+        /* Styling the bouncing text */
+        #bouncing-text { 
+            position: absolute; 
+            left: 0; /* Crucial for fixing RTL translation offset */
+            top: 0;  /* Crucial for fixing RTL translation offset */
+            font-size: 2.5rem; 
+            font-weight: bold; 
+            color: #ff0000; 
+            white-space: nowrap; 
+            user-select: none; 
+            transform: translate(0px, 0px); 
+        }
+    </style>
+</head>
+<body>
+    <div id="bouncing-text">در دست احداث</div>
+    
+    <script>
+        const textElement = document.getElementById('bouncing-text');
+        
+        // Get actual dimensions of the text to prevent out-of-bounds spawning
+        const initialRect = textElement.getBoundingClientRect();
+        
+        // Calculate random starting point safely within boundaries
+        let x = Math.random() * (window.innerWidth - initialRect.width);
+        let y = Math.random() * (window.innerHeight - initialRect.height);
+        
+        // Ensure starting positions are never negative
+        x = Math.max(0, x);
+        y = Math.max(0, y);
+
+        let dx = 3; // Horizontal speed
+        let dy = 3; // Vertical speed
+        const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffffff'];
+        
+        function changeColor() { 
+            textElement.style.color = colors[Math.floor(Math.random() * colors.length)]; 
+        }
+        
+        function animate() {
+            const rect = textElement.getBoundingClientRect();
+            
+            // Check right and left borders
+            if (x + rect.width >= window.innerWidth) {
+                x = window.innerWidth - rect.width; // Snap perfectly to right edge
+                dx = -Math.abs(dx); // Force movement to the left
+                changeColor();
+            } else if (x <= 0) {
+                x = 0; // Snap perfectly to left edge
+                dx = Math.abs(dx); // Force movement to the right
+                changeColor();
+            }
+            
+            // Check bottom and top borders
+            if (y + rect.height >= window.innerHeight) {
+                y = window.innerHeight - rect.height; // Snap perfectly to bottom edge
+                dy = -Math.abs(dy); // Force movement upwards
+                changeColor();
+            } else if (y <= 0) {
+                y = 0; // Snap perfectly to top edge
+                dy = Math.abs(dy); // Force movement downwards
+                changeColor();
+            }
+            
+            x += dx; 
+            y += dy;
+            textElement.style.transform = `translate(${x}px, ${y}px)`;
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Start animation
+        requestAnimationFrame(animate);
+        
+        // Fix position if the user resizes the browser window
+        window.addEventListener('resize', () => {
+            const rect = textElement.getBoundingClientRect();
+            if (x + rect.width > window.innerWidth) x = Math.max(0, window.innerWidth - rect.width);
+            if (y + rect.height > window.innerHeight) y = Math.max(0, window.innerHeight - rect.height);
+        });
+    </script>
+</body>
+</html>
+
